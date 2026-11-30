@@ -43,12 +43,6 @@ void Bomb::createMesh()
 	mFuseFx = mSM->createParticleSystem("BombFuse" + std::to_string(bombId++), "Bomb/Fuse");
 	mFuseFx->setCastShadows(false);
 
-	// El script esta pensado para radius = 4. Escalamos tamano y velocidad al radio real.
-	const float k = radius / 4.0f;
-	mFuseFx->setDefaultDimensions(3.0f * k, 3.0f * k);
-	if (ParticleEmitter* em = mFuseFx->getEmitter(0))
-		em->setParticleVelocity(3.0f * k, 6.0f * k);   // hacia arriba (direction 0 1 0)
-
 	mSmokeNode = mNode->createChildSceneNode();
 	mSmokeNode->attachObject(mFuseFx);
 
@@ -85,7 +79,7 @@ void Bomb::frameRendered(const FrameEvent& evt)
 	sphereNode->setScale(s, s, s);          // la mecha NO cambia de tamano
 
 	// ---- Mecha: misma escala siempre; solo sigue la cima de la esfera ----
-	const float baseY = radius * factor + fuseOffset;
+	const float baseY = fuseBaseY;
 	Vector3 fp = fuseNode->getPosition();
 	fp.y = baseY;
 	fuseNode->setPosition(fp);
@@ -94,7 +88,7 @@ void Bomb::frameRendered(const FrameEvent& evt)
 	// Llega justo cuando acaba fuseTime: velocidad = distancia / fuseTime.
 	// Las particulas ya emitidas quedan en el mundo y suben solas.
 	const float tipY = baseY + fuseLength;
-	const float endY =  0.0f;
+	const float endY = baseY;
 	mSmokeNode->setPosition(0, tipY + (endY - tipY) * t, 0);
 
 	if (t >= 1.0f) {
@@ -103,7 +97,6 @@ void Bomb::frameRendered(const FrameEvent& evt)
 	}
 }
 
-// ADAPTA: si la clase base ya destruye mNode o entidades, quita esa parte de aqui.
 Bomb::~Bomb()
 {
 	try {

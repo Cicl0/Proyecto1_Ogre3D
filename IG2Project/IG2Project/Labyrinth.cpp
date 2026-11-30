@@ -390,7 +390,8 @@ bool Labyrinth::checkHeroCollision() {
 	return false; // fin del juego
 }
 
-void Labyrinth::createLights() {
+void 
+Labyrinth::createLights() {
 	const float B = Constant::BLOCK_SIZE;
 
 	if (lightType == "directional") {
@@ -433,7 +434,8 @@ void Labyrinth::createLights() {
 	updateLights();
 }
 
-void Labyrinth::updateLights() {
+void 
+Labyrinth::updateLights() {
 	if (!mHero) return;
 	Vector3 h = mHero->getPosition();
 	const float B = Constant::BLOCK_SIZE;
@@ -442,29 +444,90 @@ void Labyrinth::updateLights() {
 	else if (lightType == "point") nPoint->setPosition(h.x, B * 0.75f, h.z + B); // sobre su cabeza
 }
 
-void
+void 
+Labyrinth::spawnExplosionFx(const Vector3& pos) {
+	static int id = 0;                       // nombre unico por sistema
+	const float B = Constant::BLOCK_SIZE;
+
+	ParticleSystem* ps = mSM->createParticleSystem("BombSmoke" + std::to_string(id++), "Bomb/Smoke");
+	ps->setCastShadows(false);
+
+	// Zona de emision = el bloque entero (la caja se centra en el nodo)
+	if (ParticleEmitter* em = ps->getEmitter(0)) {
+		em->setParameter("width", std::to_string(B));
+		em->setParameter("height", std::to_string(B));
+		em->setParameter("depth", std::to_string(B));
+	}
+
+	SceneNode* node = nBombs->createChildSceneNode(pos);
+	node->attachObject(ps);
+	ps->setEmitting(true);
+
+	explosions.push_back({ ps, node, 0.0f, false });
+}
+
+void 
+Labyrinth::updateExplosions(Real dt) {
+	for (auto it = explosions.begin(); it != explosions.end(); ) {
+		it->elapsed += dt;
+
+		if (!it->stopped && it->elapsed >= Constant::EXPLOSION_EMIT_TIME) {
+			it->ps->setEmitting(false);      // deja de emitir; las vivas acaban solas
+			it->stopped = true;
+		}
+
+		if (it->elapsed >= Constant::EXPLOSION_LIFETIME) {
+			mSM->destroyParticleSystem(it->ps);   // lo desengancha del nodo
+			mSM->destroySceneNode(it->node);
+			it = explosions.erase(it);
+		}
+		else ++it;
+	}
+}
+
+// Llamar desde ~Labyrinth(), ANTES de que se destruya el SceneManager
+void 
+Labyrinth::clearExplosions() {
+	for (auto& e : explosions) {
+		mSM->destroyParticleSystem(e.ps);
+		mSM->destroySceneNode(e.node);
+	}
+	explosions.clear();
+}
+
+// explodeBomb con el humo. Se crea un efecto en el centro y en cada casilla por la
+// que pasa la llama (vacias y destruibles). En el muro indestructible no hay humo.
+void 
 Labyrinth::explodeBomb(Bomb* bomb) {
 	const float B = Constant::BLOCK_SIZE;
 	Vector3 bPos = bomb->getPosition();
 	int col = (int)floor((bPos.x + B / 2) / B);
 	int row = (int)floor((bPos.z + B / 2) / B);
 
+	// Centro del bloque (fila, columna) en coordenadas del mundo
+	auto cellCenter = [&](int r, int c) { return Vector3(c * B, 0, r * B); };
+
 	if (Block* centre = blockAt(row, col)) centre->breakBlock();
+	spawnExplosionFx(cellCenter(row, col));
 
 	bool right = true, left = true, up = true, down = true;
 
-	// Procesa una dirección: devuelve false si la llama debe parar ahí
+	// Procesa una casilla: devuelve false si la llama debe parar ahi
 	auto spread = [&](int r, int c) -> bool {
 		Block* b = blockAt(r, c);
-		if (!b) return false;                 // fuera del mapa
+		if (!b) return false;                       // fuera del mapa
 
-		if (b->isBreakable()) {               // destruible: se rompe y la llama sigue
-			b->breakBlock();                  // no hace nada si ya estaba roto
+		if (b->isBreakable()) {                     // destruible: se rompe y la llama sigue
+			b->breakBlock();
+			spawnExplosionFx(cellCenter(r, c));
 			return true;
 		}
-
-		return b->canPassThrough();           // vacío: sigue; sólido indestructible: para
-	};
+		if (b->canPassThrough()) {                  // vacio: la llama pasa
+			spawnExplosionFx(cellCenter(r, c));
+			return true;
+		}
+		return false;                               // indestructible: para, sin humo
+		};
 
 	for (int i = 1; i <= bomb->getRange(); ++i) {
 		if (right) right = spread(row, col + i);
@@ -472,6 +535,6 @@ Labyrinth::explodeBomb(Bomb* bomb) {
 		if (up)    up = spread(row + i, col);
 		if (down)  down = spread(row - i, col);
 
-		if (!right && !left && !up && !down) break; // nada más que propagar
+		if (!right && !left && !up && !down) break;
 	}
 }

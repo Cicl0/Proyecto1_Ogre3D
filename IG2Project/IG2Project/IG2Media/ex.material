@@ -135,6 +135,7 @@ material Bomb/FuseSmoke
 			texture_unit
 			{
 				texture Smoke15Frames.png
+				tex_address_mode clamp
 			}
 		}
 	}

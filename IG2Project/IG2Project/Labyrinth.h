@@ -18,6 +18,13 @@
 
 #include <OgreInput.h>
 
+struct ExplosionFx {
+	Ogre::ParticleSystem* ps;
+	Ogre::SceneNode* node;
+	float                 elapsed;
+	bool                  stopped;
+};
+
 class Labyrinth : public OgreBites::InputListener
 {
 public:
@@ -46,6 +53,8 @@ public:
 
 		if (mHero) delete mHero; mHero = nullptr;
 		if (mVillain) delete mVillain; mVillain = nullptr;
+
+		clearExplosions();
 	}
 
 	void showBoundingBoxWalls() {
@@ -85,7 +94,7 @@ public:
 	int getBombsSpawned() { return bombs.size(); }
 
 	void explodeBomb(Bomb* bomb);
-
+	void updateExplosions(Ogre::Real dt);   // llamar una vez por frame
 
 private:
 
@@ -99,6 +108,9 @@ private:
 	bool heroTouchesVillain();
 
 	void createLights();
+
+	void spawnExplosionFx(const Ogre::Vector3& pos);
+	void clearExplosions();                 // llamar en ~Labyrinth()
 
 	Ogre::SceneManager* mSM;
 
@@ -133,5 +145,7 @@ private:
 
 	vector<Bomb*> bombs;
 	int maxBombs = 10;
+
+	std::vector<ExplosionFx> explosions;
 };
 

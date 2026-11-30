@@ -76,6 +76,8 @@ LabyrinthManager::frameRendered(const Ogre::FrameEvent& evt) {
 		else it++;
 	}
 
+	laby->updateExplosions(evt.timeSinceLastFrame);
+
 	laby->updateLights();
 	updateInfo();
 }
