@@ -173,7 +173,9 @@ material Sky/SpaceSky
 		pass
 		{
 			lighting off
-
+			depth_write off
+			depth_check off
+			
 			texture_unit
 			{
 				texture spaceSky.jpg

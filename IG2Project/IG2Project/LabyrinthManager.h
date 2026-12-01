@@ -65,5 +65,8 @@ private:
 	Hero* mHero;
 
 	void spawnBomb();
+
+	void createAnimSky();      
+	void removeAnimSky();
 };
 

@@ -42,7 +42,8 @@ private:
 	Ogre::Entity* mSwordR = nullptr;
 	Ogre::Entity* mFloor = nullptr;
 	Ogre::Light* mLight = nullptr;
-	Ogre::SceneNode* mLightNode = nullptr;   // la dirección de la luz la da este nodo
+	Ogre::SceneNode* nLightNode = nullptr;   // la dirección de la luz la da este nodo
+	Ogre::SceneNode* nFloor = nullptr;
 
 	// Animaciones
 	Ogre::AnimationState* mNodeState = nullptr;   // animación de nodo (21 s)

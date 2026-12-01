@@ -18,18 +18,20 @@ void StartAnimation::setupStartAnimation() {
 	mLight->setDiffuseColour(1.0f, 1.0f, 1.0f);
 	mLight->setSpecularColour(1.0f, 1.0f, 1.0f);
 
-	mLightNode = mRoot->createChildSceneNode("introLightNode");
-	mLightNode->attachObject(mLight);
-	mLightNode->setDirection(Ogre::Vector3(0.3f, -1.0f, -0.5f));
+	nLightNode = mRoot->createChildSceneNode("introLightNode");
+	nLightNode->attachObject(mLight);
+	nLightNode->setDirection(Ogre::Vector3(0.3f, -1.0f, -0.5f));
 
 	// ---------- Suelo 150x300 (distinto al del laberinto) ----------
 	Ogre::MeshManager::getSingleton().createPlane(
 		"introPlane", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-		Ogre::Plane(Ogre::Vector3::UNIT_Y, 0), 150, 300, 20, 20, true, 1, 5, 5,
+		Ogre::Plane(Ogre::Vector3::UNIT_Y, 0), 90, 45, 20, 20, true, 1, 1, 1,
 		Ogre::Vector3::UNIT_Z);
 	mFloor = mSM->createEntity("introFloor", "introPlane");
 	mFloor->setMaterialName("Floor/LavaStone");   // pon aquí un material que tengas
-	mRoot->createChildSceneNode("introFloorNode")->attachObject(mFloor);
+	nFloor = mRoot->createChildSceneNode("introFloorNode");
+	nFloor->attachObject(mFloor);
+	nFloor->translate(0, 0, 10);   
 
 	// ---------- Sinbad ----------
 	// Posición y escala BASE de Sinbad (cámbialas aquí). Las traslaciones y escalas de los
@@ -157,7 +159,7 @@ StartAnimation::~StartAnimation() {
 	mSinbad->detachAllObjectsFromBone();
 	mSM->destroyEntity(mSwordL);
 	mSM->destroyEntity(mSwordR);
-	mLightNode->detachObject(mLight);
+	nLightNode->detachObject(mLight);
 	mSM->destroyLight(mLight);
 	mRoot->detachAllObjects();
 	mSinbadNode->detachAllObjects();

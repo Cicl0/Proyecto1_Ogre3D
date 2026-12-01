@@ -81,13 +81,17 @@ void IG2Project::setupScene(void) {
     mCamNode = mSM->getRootSceneNode()->createChildSceneNode("nCam");
     mCamNode->attachObject(cam);
 
+    mCamMgr = new OgreBites::CameraMan(mCamNode);
+    addInputListener(mCamMgr);
+    mCamMgr->setStyle(OgreBites::CS_ORBIT);
+
     // and tell it to render into the main window
     Viewport* vp = getRenderWindow()->addViewport(cam);
 
     // Perspectiva de la INTRO: cámara fija, de frente al suelo de 150x300.
     // Sinbad se mueve en X entre -50 y 50, y mira a +Z cuando baila (hacia la cámara).
     // Ajusta estos valores hasta que se parezca al vídeo.
-    mCamNode->setPosition(0, 5, 30);
+    mCamNode->setPosition(0, 20, 30);
     mCamNode->lookAt(Ogre::Vector3(0, 5, 0), Ogre::Node::TS_WORLD);
 
     // Sombras: se configuran una vez, valen para la intro y para el juego
@@ -109,9 +113,7 @@ IG2Project::setupGameCamera() {
     mCamNode->lookAt(Ogre::Vector3(cx, 0, cz), Ogre::Node::TS_WORLD);
 
     // Ahora sí: control de cámara orbital (en la intro no queremos que se mueva)
-    mCamMgr = new OgreBites::CameraMan(mCamNode);
-    addInputListener(mCamMgr);
-    mCamMgr->setStyle(OgreBites::CS_ORBIT);
+
 
     mCamMgr->setPivotOffset(Vector3(cx, -B * 10, cz));
     mCamNode->setOrientation(Ogre::Quaternion(Ogre::Degree(-90), Ogre::Vector3::UNIT_X));

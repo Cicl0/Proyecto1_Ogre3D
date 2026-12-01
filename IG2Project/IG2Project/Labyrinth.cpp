@@ -28,6 +28,8 @@ Labyrinth::createLabyrinth(std::string stageFileName) {
 	createFloor();
 	createSky();
 
+	mSM->setSkyPlane(true, Plane(Vector3::UNIT_Y, 0), "Examples/CloudySky", 1000, 20, true, 1.0f, 100, 100);
+
 	// --- Construcción del laberinto ---
 	int iRow = 0, iCol = 0;
 	char cell; // siguiente celda, puede ser 'x' u 'o'

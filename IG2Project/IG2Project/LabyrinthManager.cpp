@@ -3,6 +3,8 @@
 void
 LabyrinthManager::setup() {
 
+	removeAnimSky(); // elimina la intro (si existe) y libera memoria
+
 	stages = {
 		"Labyrinths/stage1.txt",
 		"Labyrinths/stage2.txt",
@@ -35,6 +37,7 @@ LabyrinthManager::setup() {
 void
 LabyrinthManager::setupStartAnimation() {
 	startAnim = new StartAnimation(mSM, mAppCtx);
+	createAnimSky(); // crea el cielo de la intro (la camara de la intro es fija y mira hacia -Z)
 }
 
 void 
@@ -115,4 +118,27 @@ LabyrinthManager::spawnBomb() {
 	mAppCtx->addInputListener(bomb);
 
 	laby->getBombs().push_back(bomb);
+}
+
+void LabyrinthManager::createAnimSky() {
+Ogre::Plane skyPlane;
+	skyPlane.normal = Ogre::Vector3::UNIT_Z;
+	skyPlane.d = 1000.0f;
+
+	mSM->setSkyPlane(
+		true,
+		skyPlane,
+		"SpaceSkyZoomLightMat",
+		18.0f,   // Escala del plano
+		1.0f,     // 1.0 para ver la imagen completa sin repetirla 5 veces
+		true,
+		0.0f,     // 0.0 evita deformación esférica que estire los bordes
+		16, 16
+	);
+}
+
+// Hay que llamarla al empezar la partida: el plano del cielo esta pensado para la camara
+// de la intro y no debe verse con la camara del juego.
+void LabyrinthManager::removeAnimSky() {
+	mSM->setSkyRenderingEnabled(false);
 }

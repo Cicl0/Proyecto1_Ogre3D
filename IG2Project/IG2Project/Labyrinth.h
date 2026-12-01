@@ -55,6 +55,7 @@ public:
 		if (mVillain) delete mVillain; mVillain = nullptr;
 
 		clearExplosions();
+		destroySky();
 	}
 
 	void showBoundingBoxWalls() {
