@@ -1,0 +1,47 @@
+vertex_program WobbleVS glsl
+{
+    source wobbleVS.glsl
+    default_params
+    {
+        param_named_auto worldViewProj_matrix worldviewproj_matrix
+        param_named_auto time time
+        param_named amp float 0.5
+        param_named freq float 1.2
+    }
+}
+
+fragment_program WobbleFS glsl
+{
+    source wobbleFS.glsl
+    default_params
+    {
+        param_named lavaTex int 0
+    }
+}
+
+material LavaWobbleMat
+{
+    technique
+    {
+        pass
+        {
+            lighting off
+            cull_hardware none
+
+            vertex_program_ref WobbleVS
+            {
+            }
+
+            fragment_program_ref WobbleFS
+            {
+            }
+
+            texture_unit
+            {
+                texture lava.jpg
+                tex_coord_set 0
+                tex_address_mode wrap
+            }
+        }
+    }
+}

@@ -38,6 +38,7 @@ void
 LabyrinthManager::setupStartAnimation() {
 	startAnim = new StartAnimation(mSM, mAppCtx);
 	createAnimSky(); // crea el cielo de la intro (la camara de la intro es fija y mira hacia -Z)
+	lavaWobble();
 }
 
 void 
@@ -120,7 +121,8 @@ LabyrinthManager::spawnBomb() {
 	laby->getBombs().push_back(bomb);
 }
 
-void LabyrinthManager::createAnimSky() {
+void 
+LabyrinthManager::createAnimSky() {
 Ogre::Plane skyPlane;
 	skyPlane.normal = Ogre::Vector3::UNIT_Z;
 	skyPlane.d = 1000.0f;
@@ -139,6 +141,16 @@ Ogre::Plane skyPlane;
 
 // Hay que llamarla al empezar la partida: el plano del cielo esta pensado para la camara
 // de la intro y no debe verse con la camara del juego.
-void LabyrinthManager::removeAnimSky() {
+void 
+LabyrinthManager::removeAnimSky() {
 	mSM->setSkyRenderingEnabled(false);
+}
+
+void 
+LabyrinthManager::lavaWobble() {
+	if (!mSM) return;
+
+	if (mSM->hasEntity("introFloor")) {
+		mSM->getEntity("introFloor")->setMaterialName("LavaWobbleMat");
+	}
 }

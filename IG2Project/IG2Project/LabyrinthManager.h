@@ -68,5 +68,6 @@ private:
 
 	void createAnimSky();      
 	void removeAnimSky();
+	void lavaWobble();
 };
 
