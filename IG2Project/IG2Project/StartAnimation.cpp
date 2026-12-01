@@ -28,7 +28,7 @@ void StartAnimation::setupStartAnimation() {
 		Ogre::Plane(Ogre::Vector3::UNIT_Y, 0), 150, 300, 20, 20, true, 1, 5, 5,
 		Ogre::Vector3::UNIT_Z);
 	mFloor = mSM->createEntity("introFloor", "introPlane");
-	mFloor->setMaterialName("Examples/BeachStones");   // pon aquí un material que tengas
+	mFloor->setMaterialName("Floor/LavaStone");   // pon aquí un material que tengas
 	mRoot->createChildSceneNode("introFloorNode")->attachObject(mFloor);
 
 	// ---------- Sinbad ----------

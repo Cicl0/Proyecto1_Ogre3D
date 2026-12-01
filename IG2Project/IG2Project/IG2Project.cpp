@@ -62,9 +62,9 @@ void IG2Project::setup(void) {
     // Adds the listener for this object
     addInputListener(this);
     setupScene();
-	//mLM->setupStartAnimation();
-    mLM->setup();
-    setupGameCamera();
+	mLM->setupStartAnimation();
+    //mLM->setup();
+    //setupGameCamera();
 }
 
 void IG2Project::setupScene(void) {

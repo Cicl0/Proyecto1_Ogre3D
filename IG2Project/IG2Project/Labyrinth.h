@@ -96,6 +96,9 @@ public:
 	void explodeBomb(Bomb* bomb);
 	void updateExplosions(Ogre::Real dt);   // llamar una vez por frame
 
+	void setSkyVisible(bool v) { if (mSky) mSky->setVisible(v); }
+	void updateSky(Ogre::Real dt);            // llamar una vez por frame (junto a updateLights)
+
 private:
 
 	void createLabyrinth(std::string stageFilename);
@@ -107,10 +110,15 @@ private:
 
 	bool heroTouchesVillain();
 
+	void createFloor();
+
 	void createLights();
 
 	void spawnExplosionFx(const Ogre::Vector3& pos);
 	void clearExplosions();                 // llamar en ~Labyrinth()
+
+	void createSky();
+	void destroySky();                        // llamar en ~Labyrinth()
 
 	Ogre::SceneManager* mSM;
 
@@ -147,5 +155,11 @@ private:
 	int maxBombs = 10;
 
 	std::vector<ExplosionFx> explosions;
+
+	Ogre::BillboardSet* mSky     = nullptr;
+	Ogre::SceneNode*    mSkyNode = nullptr;   // hijo del nodo de la camara
+	float mSkyTime = 0.0f;
+	float mSkyNear = 0.0f, mSkyFar = 0.0f;
+	float mSkyPeriod = 12.0f;                 // segundos de un ciclo acercar/alejar
 };
 

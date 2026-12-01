@@ -77,7 +77,7 @@ LabyrinthManager::frameRendered(const Ogre::FrameEvent& evt) {
 	}
 
 	laby->updateExplosions(evt.timeSinceLastFrame);
-
+	laby->updateSky(evt.timeSinceLastFrame);
 	laby->updateLights();
 	updateInfo();
 }

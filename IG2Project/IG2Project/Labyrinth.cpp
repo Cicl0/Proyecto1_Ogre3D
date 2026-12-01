@@ -22,24 +22,11 @@ Labyrinth::createLabyrinth(std::string stageFileName) {
 	vector<vector<Block*>> matrix = vector<vector<Block*>>(numRows, vector<Block*>(numCols, 0));
 
 	auto B = Constant::BLOCK_SIZE;
-	// --- Suelo del laberinto ---
-	float anchoX = B * numCols - B;   // eje X = columnas
-	float largoZ = B * numRows - B;   // eje Z = filas
 
-	MeshManager::getSingleton().createPlane(
-		"FloorTileMesh", ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-		Plane(Vector3::UNIT_Y, 0),
-		Constant::BLOCK_SIZE * numCols, B * numRows,
-		1, 1, true, 1,
-		numCols, numRows,              // la textura se repite una vez por bloque
-		Vector3::UNIT_Z);
+	// --- Suelo y Cielo ---
 
-	Entity* floor = mSM->createEntity("FloorTileMesh");
-	floor->setMaterialName(floorMaterial);
-	floor->setCastShadows(false);      // el suelo solo recibe sombra
-	SceneNode* fn = mSM->getRootSceneNode()->createChildSceneNode(
-		Vector3((numCols - 1) * B / 2, -B / 2, (numRows - 1) * B / 2));
-	fn->attachObject(floor);
+	createFloor();
+	createSky();
 
 	// --- Construcción del laberinto ---
 	int iRow = 0, iCol = 0;
@@ -127,6 +114,29 @@ Labyrinth::createLabyrinth(std::string stageFileName) {
 
 	// Crea las luces
 	createLights();
+}
+
+void 
+Labyrinth::createFloor() {
+	float B = Constant::BLOCK_SIZE;
+
+	float anchoX = B * numCols - B;   // eje X = columnas
+	float largoZ = B * numRows - B;   // eje Z = filas
+
+	MeshManager::getSingleton().createPlane(
+		"FloorTileMesh", ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+		Plane(Vector3::UNIT_Y, 0),
+		Constant::BLOCK_SIZE * numCols, B * numRows,
+		1, 1, true, 1,
+		numCols, numRows,              // la textura se repite una vez por bloque
+		Vector3::UNIT_Z);
+
+	Entity* floor = mSM->createEntity("FloorTileMesh");
+	floor->setMaterialName(floorMaterial);
+	floor->setCastShadows(false);      // el suelo solo recibe sombra
+	SceneNode* fn = mSM->getRootSceneNode()->createChildSceneNode(
+		Vector3((numCols - 1) * B / 2, -B / 2, (numRows - 1) * B / 2));
+	fn->attachObject(floor);
 }
 
 Block*&
@@ -537,4 +547,47 @@ Labyrinth::explodeBomb(Bomb* bomb) {
 
 		if (!right && !left && !up && !down) break;
 	}
+}
+
+void Labyrinth::createSky() {
+	if (mSky) return;                              // por si createLabyrinth se llama dos veces
+
+	const float B = Constant::BLOCK_SIZE;
+	mSkyNear = B * 150.0f;                         // distancia minima a la camara
+	mSkyFar = B * 250.0f;                         // distancia maxima (la farClip es 10000)
+
+	Camera* cam = mSM->getCamera("Cam");        // creada en IG2Project::setupScene
+	SceneNode* camNode = mSM->getSceneNode("nCam");    // nodo al que esta unida la camara
+	if (!cam || !camNode) return;
+
+	// Tamano para llenar la pantalla a la distancia maxima, con margen
+	const float h = 2.0f * mSkyFar * std::tan(cam->getFOVy().valueRadians() * 0.5f) * 1.3f;
+	const float w = h * std::max(cam->getAspectRatio(), 2.0f);
+
+	mSky = mSM->createBillboardSet(1);
+	mSky->setMaterialName("Sky/SpaceSky");
+	mSky->setDefaultDimensions(w, h);
+	mSky->createBillboard(Vector3::ZERO);          // billboard_type point: mira a la camara
+	mSky->setRenderQueueGroup(RENDER_QUEUE_BACKGROUND);   // se dibuja el primero, al fondo
+	mSky->setCastShadows(false);
+
+	// Hijo de la camara: la sigue siempre y esta delante (-Z local)
+	mSkyNode = camNode->createChildSceneNode(Vector3(0, 0, -mSkyFar));
+	mSkyNode->attachObject(mSky);
+}
+
+void Labyrinth::updateSky(Real dt) {
+	if (!mSkyNode) return;
+
+	mSkyTime += std::min((float)dt, 0.05f);
+
+	// 0 -> 1 -> 0 en bucle: se acerca a la camara y vuelve a alejarse
+	const float s = 0.5f - 0.5f * std::cos(mSkyTime * Math::TWO_PI / mSkyPeriod);
+	const float d = mSkyFar + (mSkyNear - mSkyFar) * s;
+	mSkyNode->setPosition(0, 0, -d);
+}
+
+void Labyrinth::destroySky() {
+	if (mSky) { mSM->destroyBillboardSet(mSky); mSky = nullptr; }
+	if (mSkyNode) { mSM->destroySceneNode(mSkyNode); mSkyNode = nullptr; }
 }

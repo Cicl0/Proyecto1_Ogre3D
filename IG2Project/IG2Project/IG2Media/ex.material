@@ -140,3 +140,51 @@ material Bomb/FuseSmoke
 		}
 	}
 }
+
+material Floor/LavaStone
+{
+	technique
+	{
+		pass
+		{
+			texture_unit
+			{
+				texture lava.jpg
+			}
+			texture_unit
+			{
+				texture alphaMask.png
+				colour_op alpha_blend
+			}
+
+			texture_unit
+			{
+				texture blackRock.jpg
+				colour_op_ex blend_current_alpha src_texture src_current
+			}
+		}
+	}
+}
+
+material Sky/SpaceSky
+{
+	technique
+	{
+		pass
+		{
+			lighting off
+
+			texture_unit
+			{
+				texture spaceSky.jpg
+				colour_op modulate
+			}
+
+			texture_unit
+			{
+				texture lightMap.jpg
+				colour_op modulate
+			}
+		}
+	}
+}
