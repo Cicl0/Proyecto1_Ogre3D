@@ -17,6 +17,7 @@ void StartAnimation::setupStartAnimation() {
 	mLight->setType(Ogre::Light::LT_DIRECTIONAL);
 	mLight->setDiffuseColour(1.0f, 1.0f, 1.0f);
 	mLight->setSpecularColour(1.0f, 1.0f, 1.0f);
+	mLight->setCastShadows(true);
 
 	nLightNode = mRoot->createChildSceneNode("introLightNode");
 	nLightNode->attachObject(mLight);
@@ -31,7 +32,6 @@ void StartAnimation::setupStartAnimation() {
 	mFloor->setMaterialName("Floor/LavaStone");   // pon aquí un material que tengas
 	nFloor = mRoot->createChildSceneNode("introFloorNode");
 	nFloor->attachObject(mFloor);
-	nFloor->translate(0, 0, 10);   
 
 	// ---------- Sinbad ----------
 	// Posición y escala BASE de Sinbad (cámbialas aquí). Las traslaciones y escalas de los
@@ -47,6 +47,7 @@ void StartAnimation::setupStartAnimation() {
 
 	mSinbad = mSM->createEntity("introSinbadEnt", "Sinbad.mesh");
 	mSinbadNode->attachObject(mSinbad);
+	mSinbad->setCastShadows(true);
 
 	// Espadas: ya en las manos pero ocultas; se muestran al llegar al extremo derecho
 	mSwordL = mSM->createEntity("introSwordL", "Sword.mesh");
@@ -150,25 +151,89 @@ void StartAnimation::frameRendered(const Ogre::FrameEvent& evt) {
 }
 
 StartAnimation::~StartAnimation() {
-	mAppCtx->removeInputListener(this);
+	if (mAppCtx) {
+		mAppCtx->removeInputListener(this);
+	}
 
-	mSM->destroyAnimationState("introAnim");
-	mSM->destroyAnimation("introAnim");
+	if (!mSM) return;
 
-	// 1) Desadjuntar todo de sus nodos / huesos y destruir los objetos
-	mSinbad->detachAllObjectsFromBone();
-	mSM->destroyEntity(mSwordL);
-	mSM->destroyEntity(mSwordR);
-	nLightNode->detachObject(mLight);
-	mSM->destroyLight(mLight);
-	mRoot->detachAllObjects();
-	mSinbadNode->detachAllObjects();
-	mSM->destroyEntity(mSinbad);
-	mSM->destroyEntity(mFloor);
+	if (mSM->hasAnimationState("introAnim")) {
+		mSM->destroyAnimationState("introAnim");
+	}
+	if (mSM->hasAnimation("introAnim")) {
+		mSM->destroyAnimation("introAnim");
+	}
+	mNodeState = nullptr;
+	mRunBase = nullptr;
+	mRunTop = nullptr;
+	mDance = nullptr;
+	mHandsClosed = nullptr;
 
-	// 2) Ahora sí, destruir los nodos (hijos incluidos: suelo, Sinbad, luz)
-	mRoot->removeAndDestroyAllChildren();
-	mSM->destroySceneNode(mRoot);
+	// Limpiar la esfera hueca si sigue presente en la escena
+	if (mSM->hasEntity("hollowLavaSphere")) {
+		Ogre::Entity* sphereEnt = mSM->getEntity("hollowLavaSphere");
+		if (sphereEnt->isAttached()) {
+			sphereEnt->detachFromParent();
+		}
+		mSM->destroyEntity(sphereEnt);
+	}
+	if (mSM->hasSceneNode("hollowLavaSphereNode")) {
+		Ogre::SceneNode* sphereNode = mSM->getSceneNode("hollowLavaSphereNode");
+		if (sphereNode->getParent()) {
+			sphereNode->getParent()->removeChild(sphereNode);
+		}
+		mSM->destroySceneNode(sphereNode);
+	}
 
-	Ogre::MeshManager::getSingleton().remove("introPlane");
+	// 1) Desadjuntar espadas de los huesos y destruirlas
+	if (mSinbad) {
+		mSinbad->detachAllObjectsFromBone();
+	}
+	if (mSwordL) {
+		if (mSwordL->isAttached()) mSwordL->detachFromParent();
+		mSM->destroyEntity(mSwordL);
+		mSwordL = nullptr;
+	}
+	if (mSwordR) {
+		if (mSwordR->isAttached()) mSwordR->detachFromParent();
+		mSM->destroyEntity(mSwordR);
+		mSwordR = nullptr;
+	}
+
+	// 2) Desadjuntar y destruir luz, suelo y Sinbad
+	if (mLight) {
+		if (mLight->isAttached()) mLight->detachFromParent();
+		mSM->destroyLight(mLight);
+		mLight = nullptr;
+	}
+	if (mFloor) {
+		if (mFloor->isAttached()) mFloor->detachFromParent();
+		mSM->destroyEntity(mFloor);
+		mFloor = nullptr;
+	}
+	if (mSinbad) {
+		if (mSinbad->isAttached()) mSinbad->detachFromParent();
+		mSM->destroyEntity(mSinbad);
+		mSinbad = nullptr;
+	}
+
+	// 3) Destruir subnodos y el nodo raíz de la intro
+	if (mRoot) {
+		mRoot->detachAllObjects();
+		mRoot->removeAndDestroyAllChildren();
+		if (mRoot->getParent()) {
+			mRoot->getParent()->removeChild(mRoot);
+		}
+		mSM->destroySceneNode(mRoot);
+		mRoot = nullptr;
+	}
+
+	nLightNode = nullptr;
+	nFloor = nullptr;
+	mSinbadNode = nullptr;
+
+	// 4) Eliminar la malla del plano de la intro si existe
+	if (Ogre::MeshManager::getSingleton().resourceExists("introPlane", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME)) {
+		Ogre::MeshManager::getSingleton().remove("introPlane", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+	}
 }

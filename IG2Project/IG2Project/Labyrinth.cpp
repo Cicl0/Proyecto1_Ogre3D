@@ -590,6 +590,23 @@ void Labyrinth::updateSky(Real dt) {
 }
 
 void Labyrinth::destroySky() {
-	if (mSky) { mSM->destroyBillboardSet(mSky); mSky = nullptr; }
-	if (mSkyNode) { mSM->destroySceneNode(mSkyNode); mSkyNode = nullptr; }
+	if (mSky) {
+		if (mSky->isAttached()) {
+			mSky->detachFromParent();
+		}
+		if (mSM) {
+			mSM->destroyBillboardSet(mSky);
+		}
+		mSky = nullptr;
+	}
+
+	if (mSkyNode) {
+		if (mSkyNode->getParent()) {
+			mSkyNode->getParent()->removeChild(mSkyNode);
+		}
+		if (mSM) {
+			mSM->destroySceneNode(mSkyNode);
+		}
+		mSkyNode = nullptr;
+	}
 }

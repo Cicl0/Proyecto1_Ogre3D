@@ -81,9 +81,6 @@ void IG2Project::setupScene(void) {
     mCamNode = mSM->getRootSceneNode()->createChildSceneNode("nCam");
     mCamNode->attachObject(cam);
 
-    mCamMgr = new OgreBites::CameraMan(mCamNode);
-    addInputListener(mCamMgr);
-    mCamMgr->setStyle(OgreBites::CS_ORBIT);
 
     // and tell it to render into the main window
     Viewport* vp = getRenderWindow()->addViewport(cam);
@@ -95,7 +92,7 @@ void IG2Project::setupScene(void) {
     mCamNode->lookAt(Ogre::Vector3(0, 5, 0), Ogre::Node::TS_WORLD);
 
     // Sombras: se configuran una vez, valen para la intro y para el juego
-    mSM->setShadowTechnique(Ogre::ShadowTechnique::SHADOWDETAILTYPE_TEXTURE);
+    mSM->setShadowTechnique(Ogre::ShadowTechnique::SHADOWTYPE_STENCIL_MODULATIVE);
     mSM->setShadowFarDistance(Constant::BLOCK_SIZE * 35);
 }
 
@@ -109,11 +106,13 @@ IG2Project::setupGameCamera() {
     float cx = (laby->getNumCols() - 1) * B / 2.0f;
     float cz = (laby->getNumRows() - 1) * B / 2.0f;
 
-    mCamNode->setPosition(cx, -B * 20, cz);
+    mCamNode->setPosition(cx, -B * 35, cz);
     mCamNode->lookAt(Ogre::Vector3(cx, 0, cz), Ogre::Node::TS_WORLD);
 
     // Ahora sí: control de cámara orbital (en la intro no queremos que se mueva)
-
+    mCamMgr = new OgreBites::CameraMan(mCamNode);
+    addInputListener(mCamMgr);
+    mCamMgr->setStyle(OgreBites::CS_ORBIT);
 
     mCamMgr->setPivotOffset(Vector3(cx, -B * 10, cz));
     mCamNode->setOrientation(Ogre::Quaternion(Ogre::Degree(-90), Ogre::Vector3::UNIT_X));

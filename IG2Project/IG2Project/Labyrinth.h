@@ -54,6 +54,19 @@ public:
 		if (mHero) delete mHero; mHero = nullptr;
 		if (mVillain) delete mVillain; mVillain = nullptr;
 
+		if (mDirLight) {
+			mSM->destroyLight(mDirLight);
+			mDirLight = nullptr;
+		}
+		if (mSpotLight) {
+			mSM->destroyLight(mSpotLight);
+			mSpotLight = nullptr;
+		}
+		if (mPointLight) {
+			mSM->destroyLight(mPointLight);
+			mPointLight = nullptr;
+		}
+
 		clearExplosions();
 		destroySky();
 	}

@@ -1,0 +1,56 @@
+vertex_program SphereLambertFragmentVS glsl
+{
+    source sphereLambertFragmentVS.glsl
+    default_params
+    {
+        param_named_auto worldViewProj_matrix worldviewproj_matrix
+        param_named_auto world_matrix world_matrix
+    }
+}
+
+fragment_program SphereLambertFragmentFS glsl
+{
+    source sphereLambertFragmentFS.glsl
+    default_params
+    {
+        param_named lavaTex int 0
+        param_named rockTex int 1
+        param_named lightDir float3 0.0 -1.0 0.2
+        param_named lightDiffuse float3 1.0 1.0 1.0
+        param_named lightAmbient float3 0.15 0.15 0.15
+    }
+}
+
+material SphereLambertHollowMat
+{
+    technique
+    {
+        pass
+        {
+            cull_hardware none
+            cull_software none
+
+            vertex_program_ref SphereLambertFragmentVS
+            {
+            }
+
+            fragment_program_ref SphereLambertFragmentFS
+            {
+            }
+
+            texture_unit
+            {
+                texture lava.jpg
+                tex_coord_set 0
+                tex_address_mode wrap
+            }
+
+            texture_unit
+            {
+                texture blackRock.jpg
+                tex_coord_set 0
+                tex_address_mode wrap
+            }
+        }
+    }
+}

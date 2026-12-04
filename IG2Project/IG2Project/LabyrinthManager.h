@@ -31,6 +31,9 @@ public:
 		startAnim = nullptr;
 		if (laby) delete laby;
 		laby = nullptr;
+
+		removeAnimSky();
+		removeHollowSphere();
 	}
 
 	void setup();                 
@@ -69,5 +72,7 @@ private:
 	void createAnimSky();      
 	void removeAnimSky();
 	void lavaWobble();
+	void createHollowSphere();
+	void removeHollowSphere();
 };
 

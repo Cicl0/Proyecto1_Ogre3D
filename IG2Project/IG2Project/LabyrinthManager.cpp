@@ -39,6 +39,7 @@ LabyrinthManager::setupStartAnimation() {
 	startAnim = new StartAnimation(mSM, mAppCtx);
 	createAnimSky(); // crea el cielo de la intro (la camara de la intro es fija y mira hacia -Z)
 	lavaWobble();
+	createHollowSphere(); // crea la esfera hueca de lava que se ve desde la camara de la intro
 }
 
 void 
@@ -67,6 +68,10 @@ LabyrinthManager::frameRendered(const Ogre::FrameEvent& evt) {
 	}
 	if (laby->checkHeroCollision() && laby->getHero() && laby->getHero()->lives() <= 0) {
 		// fin de juego: mostrar mensaje, parar el movimiento, etc.
+		if (mAppCtx && mAppCtx->getRoot()) {
+			mAppCtx->getRoot()->queueEndRendering();
+		}
+		return;
 	}
 
 	vector<Bomb*>& bombs = laby->getBombs();
@@ -151,6 +156,47 @@ LabyrinthManager::lavaWobble() {
 	if (!mSM) return;
 
 	if (mSM->hasEntity("introFloor")) {
-		mSM->getEntity("introFloor")->setMaterialName("LavaWobbleMat");
+		Ogre::Entity* ent = mSM->getEntity("introFloor");
+		ent->setMaterialName("LavaWobbleMat");
+		ent->setCastShadows(false);      // el suelo solo recibe sombra
+	}
+}
+
+void 
+LabyrinthManager::createHollowSphere() {
+	if (!mSM) return;
+
+	// Creamos una esfera prefabricada de Ogre y le asignamos el material con Lambert + huecos
+	Ogre::Entity* sphereEnt = mSM->createEntity("hollowLavaSphere", Ogre::SceneManager::PT_SPHERE);
+	sphereEnt->setMaterialName("SphereLambertHollowMat");
+	sphereEnt->setCastShadows(true); // la esfera solo recibe sombra
+
+	Ogre::SceneNode* rootNode = mSM->getRootSceneNode();
+	Ogre::SceneNode* sphereNode = rootNode->createChildSceneNode("hollowLavaSphereNode");
+	sphereNode->attachObject(sphereEnt);
+
+	// Ajusta posición y escala según dónde quieras situarla (por ejemplo, visible desde la cámara)
+	sphereNode->setPosition(0.0f, 8.0f, -15.0f);
+	sphereNode->setScale(0.15f, 0.15f, 0.15f); // PT_SPHERE tiene radio ~100 unidades en Ogre
+}
+
+void 
+LabyrinthManager::removeHollowSphere() {
+	if (!mSM) return;
+
+	if (mSM->hasEntity("hollowLavaSphere")) {
+		Ogre::Entity* sphereEnt = mSM->getEntity("hollowLavaSphere");
+		if (sphereEnt->isAttached()) {
+			sphereEnt->detachFromParent();
+		}
+		mSM->destroyEntity(sphereEnt);
+	}
+
+	if (mSM->hasSceneNode("hollowLavaSphereNode")) {
+		Ogre::SceneNode* sphereNode = mSM->getSceneNode("hollowLavaSphereNode");
+		if (sphereNode->getParent()) {
+			sphereNode->getParent()->removeChild(sphereNode);
+		}
+		mSM->destroySceneNode(sphereNode);
 	}
 }
